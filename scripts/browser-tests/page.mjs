@@ -235,10 +235,9 @@ export const openPage = async (chrome, url, options = {}) => {
       await sleep(60);
       await page.run(() => window.history.back());
     },
-    // The day pages have rolled in
+    // The first day page has rolled in
     async ready() {
-      await page.until(() => document.querySelector('.row'));
-      await sleep(450);
+      await page.until(() => document.querySelector('.rack-plate.is-lit'));
       await page.still();
     },
     openTab: (more = {}) => openPage(chrome, url, { ...options, ...more, data: undefined, saved: {}, isSeeded: true, tabOf: page }),
