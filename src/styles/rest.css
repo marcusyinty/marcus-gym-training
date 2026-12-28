@@ -1,0 +1,230 @@
+/* The rest between sets: the same words twice, on the dry floor and in the liquid, which is cut along its waves.
+   restStage.ts moves everything. */
+.rest {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  visibility: hidden;
+  overflow: hidden;
+  overflow: clip;
+  touch-action: none;
+  outline: none;
+}
+.rest-dry,
+.rest-wet {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: calc(64px + var(--top)) 20px calc(232px + var(--bottom));
+  text-align: center;
+}
+.rest-dry {
+  background: var(--floor) 0 0 / 260px var(--bg);
+}
+.rest-wet {
+  background: var(--acc);
+  color: var(--acci);
+  will-change: clip-path;
+}
+.rest-words {
+  will-change: transform;
+}
+.rest-words b {
+  display: block;
+  min-height: 0.9em;
+  font: 900 min(38vw, 164px, 27vh) / 0.9 var(--heading);
+  font-stretch: 72%;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.rest-words p {
+  margin-top: 18px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.rest-words p:first-child {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+}
+/* "New best" drops in like a stamp */
+.rest-words .rest-best {
+  display: inline-block;
+  padding: 7px 20px 8px;
+  border-radius: 24px;
+  background: currentColor;
+  font: 850 24px/1.2 var(--heading);
+  animation: stamp 0.55s 0.38s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.rest-dry .rest-best {
+  -webkit-text-fill-color: var(--bg);
+}
+.rest-wet .rest-best {
+  -webkit-text-fill-color: var(--acc);
+}
+@keyframes stamp {
+  from {
+    transform: scale(2.4) rotate(-9deg);
+    opacity: 0;
+  }
+}
+.rest-chalk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The buttons have their own background, readable on the floor and in the liquid */
+.rest-top,
+.rest-bottom {
+  position: absolute;
+  left: calc(var(--side) + 14px);
+  right: calc(var(--side) + 14px);
+  color: var(--acc);
+  pointer-events: none;
+  will-change: transform;
+}
+.rest.is-ready:not(.is-away) .rest-top,
+.rest.is-ready:not(.is-away) .rest-bottom {
+  pointer-events: auto;
+}
+.rest-top {
+  top: calc(8px + var(--top));
+  display: flex;
+  justify-content: space-between;
+}
+.rest-top button {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--acci);
+  box-shadow: inset 0 0 0 2px var(--acc);
+}
+.rest-top svg {
+  width: 22px;
+  stroke-width: 2.6;
+}
+.rest-bottom {
+  bottom: calc(18px + var(--bottom));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rest-feel {
+  flex: 0 0 100%;
+  padding: 12px;
+  border-radius: 27px;
+  background: var(--acci);
+  box-shadow: inset 0 0 0 2px var(--acc);
+}
+.rest-feel p {
+  margin-bottom: 9px;
+  text-align: center;
+  font-weight: 650;
+}
+.rest-feel .feel button:not([aria-pressed='true']) {
+  color: var(--ink);
+}
+.rest-bottom > button {
+  flex: 1;
+  height: 60px;
+  padding: 0 10px;
+  border-radius: 30px;
+  background: var(--acci);
+  box-shadow: inset 0 0 0 2px var(--acc);
+  font: 760 18px/1.1 var(--heading);
+}
+
+/* Put away */
+.rest-pill,
+.rest-small {
+  position: absolute;
+  top: calc(14px + var(--top));
+  left: 50%;
+  width: min(96px, 100vw - 244px);
+  height: 44px;
+  margin-left: calc(min(96px, 100vw - 244px) / -2);
+}
+.rest-pill {
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 2.5px var(--acc);
+  opacity: 0;
+}
+.rest-small {
+  display: grid;
+  place-items: center;
+  opacity: 0;
+}
+.rest-small b {
+  font: 850 19px/1 var(--heading);
+  font-stretch: 88%;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rest-small .rest-done {
+  display: none;
+  font-size: 16px;
+}
+.rest.is-over .rest-small .rest-time {
+  display: none;
+}
+.rest.is-over .rest-small .rest-done {
+  display: block;
+}
+/* Time is up: the pill knocks a few times */
+.rest.is-over .rest-small,
+.rest.is-over .rest-pill {
+  animation: knock 0.5s 0.45s 3 cubic-bezier(0.3, 0, 0.3, 1);
+}
+@keyframes knock {
+  30% {
+    transform: scale(0.86);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+}
+
+@media (max-height: 600px) {
+  .rest-dry,
+  .rest-wet {
+    padding-bottom: calc(206px + var(--bottom));
+  }
+  .rest-feel {
+    padding: 8px 10px 10px;
+  }
+  .rest-feel p {
+    margin-bottom: 5px;
+  }
+  .rest-bottom > button {
+    height: 52px;
+  }
+}
+/* A phone on its side: the words beside the buttons */
+@media (max-height: 460px) {
+  .rest-dry,
+  .rest-wet {
+    padding: 8px 52% 8px 8px;
+  }
+  .rest-words b {
+    font-size: 27vh;
+  }
+  .rest-bottom {
+    left: 50%;
+    right: calc(var(--side) + 20px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rest-words .rest-best,
+  .rest.is-over .rest-small,
+  .rest.is-over .rest-pill {
+    animation: none;
+  }
+}

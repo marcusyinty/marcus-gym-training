@@ -5,15 +5,11 @@ import { WeightUnit } from './units';
 import { TopSet } from './weeklyReport';
 import { formatDay, formatDayRange } from './weeks';
 
-// "Week 3 · 28 Sept – 4 Oct 2026" for a finished week, "Week 3 · since 28 Sept 2026" for the current one
-export const weekCaption = (cycle: Cycle, weekNumber: number, lang: Language, t: UiTranslations): string => {
-  const dates = cycle.endedAt
-    ? formatDayRange(cycle.startedAt, cycle.endedAt, lang)
-    : (() => {
-        const start = formatDay(cycle.startedAt, lang);
-        return start ? t.weekSince(start) : null;
-      })();
-  return `${t.weekLabel(weekNumber)} · ${dates ?? t.weekDatesUnknown}`;
+// "28 Sept – 4 Oct 2026" for a finished week, "since 28 Sept 2026" for the current one
+export const weekDates = (cycle: Cycle, lang: Language, t: UiTranslations): string => {
+  if (cycle.endedAt) return formatDayRange(cycle.startedAt, cycle.endedAt, lang) ?? t.weekDatesUnknown;
+  const start = formatDay(cycle.startedAt, lang);
+  return start ? t.weekSince(start) : t.weekDatesUnknown;
 };
 
 // The best ticked set as text: "62.5 kg × 6", "BW × 12" / "自重 × 12", "3 sets ✓", or "—" when nothing was ticked
@@ -35,7 +31,3 @@ export const setResultText = (weight: string, reps: string, unit: WeightUnit, t:
   if (weight !== '') return reps !== '' ? `${weight} ${unit} × ${reps}` : `${weight} ${unit}`;
   return reps !== '' ? `${t.bodyweightShort} × ${reps}` : t.setResultTicked;
 };
-
-// A day's heading in the report: "Day 1: Upper A"; in 中文 just "第一天：上肢 A" (that title already names the day)
-export const reportDayHeading = (dayNumber: number, title: string, lang: Language, t: UiTranslations): string =>
-  lang === 'zh' ? title : `${t.dayPill(dayNumber)}: ${title}`;

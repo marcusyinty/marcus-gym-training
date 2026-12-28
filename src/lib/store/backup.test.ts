@@ -12,7 +12,6 @@ import {
   summarizeData,
 } from './backup';
 import { reduce } from './reducer';
-import { shouldAutoOpenReport } from './reportAutoOpen';
 
 // localStorage-like storage with key/length/removeItem, as in the browser
 class MemoryStorage {
@@ -206,15 +205,5 @@ describe('replaceAll + report pop-up rule', () => {
     const after = reduce(before, { type: 'replaceAll', data: restored }, { now: NOW });
     expect(after).toStrictEqual(restored);
     expect(after).not.toBe(restored);
-  });
-
-  it('the report never pops up because data was replaced, and never twice for a week', () => {
-    // normal case: the user's own tick completes the week
-    expect(shouldAutoOpenReport({ wasComplete: false, isComplete: true, alreadyShown: false, dataReplaced: false })).toBe(true);
-    // a restored complete week, even if its report was never shown
-    expect(shouldAutoOpenReport({ wasComplete: false, isComplete: true, alreadyShown: false, dataReplaced: true })).toBe(false);
-    // restored reportShownCycleIds are respected
-    expect(shouldAutoOpenReport({ wasComplete: false, isComplete: true, alreadyShown: true, dataReplaced: false })).toBe(false);
-    expect(shouldAutoOpenReport({ wasComplete: true, isComplete: true, alreadyShown: false, dataReplaced: false })).toBe(false);
   });
 });

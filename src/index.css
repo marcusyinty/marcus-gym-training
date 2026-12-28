@@ -1,47 +1,267 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@import './styles/home.css';
+@import './styles/exercise.css';
+@import './styles/rest.css';
+@import './styles/finish.css';
+@import './styles/panel.css';
+@import './styles/sheets.css';
+@import './styles/screens.css';
+
+/* Letters: Archivo, whose weight and width can both move, served by the site itself. Chinese headings use a heavy
+   Noto Sans SC cut down to the characters the app uses (scripts/make-fonts.py); Chinese body text uses the
+   phone's own font. */
+@font-face {
+  font-family: 'Archivo';
+  src: url('./assets/fonts/archivo.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans SC Heavy';
+  src: url('./assets/fonts/noto-sans-sc-heavy.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+2E80-9FFF, U+3000-303F, U+FF00-FFEF;
+}
+
+/* Colours taken from a real gym: rubber floor, steel, chalk. Dark is the default; light is pale concrete with
+   black. Plates and the rack stay black in both. */
+:root {
+  --bg: #1c1b1d;
+  --up: #29282b;
+  --up2: #3d3b3f;
+  --ink: #f3f0ea;
+  --mute: #b8b3ae;
+  --acc: #f3f0ea; /* the main button, the liquid */
+  --acci: #1c1b1d; /* text on it */
+  --rub: #0c0c0e;
+  --rub2: #1d1c1f;
+  --edge: #5b595e;
+  --line: #f3f0ea24;
+  --danger: #ef7563;
+  --floor: url('./assets/floor-dark.webp');
+  --lamp: #ffffff24;
+  --shadow: #000000b0;
+  --heading: 'Archivo', 'Noto Sans SC Heavy', system-ui, sans-serif;
+  --body: 'Archivo', system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  color-scheme: dark;
+}
+:root[data-mode='light'] {
+  --bg: #cecbc5;
+  --up: #dedbd5;
+  --up2: #bbb7b0;
+  --ink: #1a191b;
+  --mute: #4b4846;
+  --acc: #1a191b;
+  --acci: #f3f0ea;
+  --rub: #1a191b;
+  --rub2: #302e31;
+  --edge: #0a0a0b;
+  --line: #1a191b2e;
+  --danger: #9c2c1f;
+  --floor: url('./assets/floor-light.webp');
+  --lamp: #ffffffa8;
+  --shadow: #00000059;
+  color-scheme: light;
+}
 
 @layer base {
-  :root {
-    --bg-main: #09090b;
-    --card-bg: #121215;
-    --card-border: #27272a;
-    --emerald-accent: #10b981;
-    --cyan-accent: #06b6d4;
+  * {
+    -webkit-tap-highlight-color: transparent;
+    min-width: 0;
   }
-
+  html,
   body {
-    background-color: var(--bg-main);
-    color: #f4f4f5;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 500 16px/1.4 var(--body);
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
   }
 }
 
-/* Custom Scrollbar for Day Navigation */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+/* The switch between dark and light spreads as a circle from the button (see lib/mode.ts) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
-/* Glassmorphism Card Style */
-.glass-card {
-  background: rgba(18, 18, 21, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(39, 39, 42, 0.8);
+.app {
+  --col: min(100vw, 480px); /* the content column on wide screens */
+  --side: calc((100vw - var(--col)) / 2);
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  overflow: clip;
+  background: #000;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.layer {
+  position: absolute;
+  inset: 0;
+}
+.heading {
+  font-family: var(--heading);
 }
 
-.glass-card-active {
-  background: rgba(24, 24, 27, 0.95);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(16, 185, 129, 0.5);
-  box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.15);
+/* Round 44px buttons on every screen */
+.round {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--up2);
+  color: var(--ink);
+}
+.round svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 2.6;
+}
+/* The one main button of a screen */
+.main-button {
+  width: 100%;
+  min-height: 62px;
+  padding: 8px 24px;
+  border-radius: 33px;
+  background: var(--acc);
+  color: var(--acci);
+  font-family: var(--heading);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  will-change: transform;
+}
+.main-button:disabled {
+  opacity: 0.45;
 }
 
-/* Glowing text utility */
-.glow-emerald {
-  text-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+/* A phone on its side: everything in two halves. Last in this file, so it wins over the screens' own rules. */
+@media (max-height: 480px) and (min-aspect-ratio: 5 / 4) {
+  .app {
+    --side: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); /* clear of the camera */
+    --col: calc(100vw - 2 * var(--side));
+    --half: calc(var(--col) * 0.47);
+  }
+  .panel {
+    --col: min(560px, 100vw);
+    --side: calc((100vw - var(--col)) / 2);
+  }
+  .home::after {
+    display: none; /* the list no longer passes under the rack */
+  }
+  .home-top {
+    right: auto;
+    width: calc(var(--half) - 28px);
+  }
+  /* The pill of the rest timer: where the week is, right of an exercise's first button */
+  :root[data-resting] .week-chip {
+    visibility: hidden;
+  }
+  .rest-pill,
+  .rest-small {
+    left: calc(var(--side) + 68px);
+    width: 80px;
+    margin-left: 0;
+  }
+  .day-hero {
+    width: var(--half);
+    height: calc(100% - 100px - var(--bottom));
+  }
+  .plate {
+    right: 0;
+  }
+  .plate-title .day-title {
+    left: calc(350px - var(--half));
+    width: calc(var(--half) - 40px);
+  }
+  .rack {
+    right: auto;
+    width: calc(var(--half) - 24px);
+  }
+  .day-list {
+    top: 0;
+    left: calc(var(--side) + var(--half));
+    width: calc(var(--col) - var(--half));
+    padding: 14px 20px calc(20px + var(--bottom));
+  }
+  .ex {
+    flex-direction: row;
+  }
+  .ex-words {
+    bottom: calc(14px + var(--bottom));
+  }
+  .ex-panel {
+    width: 52%;
+    align-self: center;
+  }
+}
+/* With the browser's own bars very little height is left */
+@media (max-height: 345px) and (min-aspect-ratio: 5 / 4) {
+  .ex-panel {
+    padding-block: 2px calc(6px + var(--bottom));
+  }
+  .bar {
+    --plate-scale: 0.55;
+    height: 60px;
+    margin-top: 0;
+  }
+  .bar-number,
+  .bar-typing b {
+    min-height: 50px;
+    font-size: 50px;
+  }
+  .bar-unit {
+    bottom: -20px;
+  }
+  .ex-low {
+    margin-top: 10px;
+  }
+  /* The keys need the bar's place; the number stays in view above them */
+  .ex-panel[data-typing] .bar,
+  .keypad[inert] {
+    display: none;
+  }
+  .ruler {
+    margin-bottom: 0;
+  }
+  .reps {
+    margin-bottom: 6px;
+  }
+  .reps > button:not(.reps-number) {
+    width: 50px;
+  }
+  .reps > button,
+  .reps > button:not(.reps-number),
+  .reps-roll {
+    height: 44px;
+    line-height: 44px;
+  }
+  .ex-panel .main-button {
+    min-height: 46px;
+  }
+  .day-title p {
+    margin-top: 4px;
+  }
 }

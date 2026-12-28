@@ -15,7 +15,7 @@ export const restSecondsForReps = (reps: string): number => {
 
 export interface RestCountdown {
   endsAt: number; // when the rest is over (ms timestamp)
-  durationMs: number; // total rest length including added time, for the progress bar
+  durationMs: number; // total rest length including added time: a full tank
 }
 
 export const startRestCountdown = (seconds: number, now: number): RestCountdown => ({
@@ -27,20 +27,16 @@ export const restRemainingMs = (countdown: RestCountdown, now: number): number =
 
 export const isRestOver = (countdown: RestCountdown, now: number): boolean => now >= countdown.endsAt;
 
-// Whole seconds left, rounded up, so the display only reaches 00:00 when the rest is really over
-export const restSecondsLeft = (countdown: RestCountdown, now: number): number =>
-  Math.ceil(restRemainingMs(countdown, now) / 1000);
-
 // 125 -> "02:05"
 export const formatMmSs = (totalSeconds: number): string => {
   const seconds = Math.max(0, Math.round(totalSeconds));
   return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 };
 
-// Share of the rest already done, from 0 to 1
-export const restProgress = (countdown: RestCountdown, now: number): number => {
-  if (countdown.durationMs <= 0) return 1;
-  return Math.min(1, Math.max(0, 1 - restRemainingMs(countdown, now) / countdown.durationMs));
+// 125 -> "2:05", for the big timer
+export const formatCountdown = (totalSeconds: number): string => {
+  const seconds = Math.max(0, Math.round(totalSeconds));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 };
 
 // "+15s": moves the end time later (from now if it had already passed) and grows the total to match
