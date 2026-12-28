@@ -9,18 +9,20 @@ const CLIP = readFileSync(new URL('./fixtures/clip.webm', import.meta.url)); // 
 const PICTURES = fileURLToPath(new URL('../../review-shots', import.meta.url));
 const WAIT_MS = 12_000;
 
-// Runs in every page before the app. Counts the animation frames that are asked for, so a test can wait until
-// everything has come to rest.
+// Runs in every page before the app. Counts the animation frames that are asked for and notes when something scrolls,
+// so a test can wait until everything has come to rest.
 const HELPERS = `(() => {
   const ask = window.requestAnimationFrame.bind(window);
   window.nextFrame = () => new Promise((resolve) => ask(resolve)); // not counted
-  window.lastFrame = 0;
+  window.lastMove = 0;
   window.framesAsked = 0;
   window.requestAnimationFrame = (callback) => {
     window.framesAsked += 1;
-    window.lastFrame = performance.now();
+    window.lastMove = performance.now();
     return ask(callback);
   };
+  // Until a scroll has run out, Chrome takes the next touch for more of it
+  window.addEventListener('scroll', () => (window.lastMove = performance.now()), { capture: true, passive: true });
 })();`;
 const NO_WORKER = 'delete Navigator.prototype.serviceWorker;';
 
@@ -106,7 +108,7 @@ export const openPage = async (chrome, url, options = {}) => {
     },
     // Waits until nothing moves any more
     still: () =>
-      page.until(() => performance.now() - window.lastFrame > 120 && document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect.getTiming().iterations === Infinity)),
+      page.until(() => performance.now() - window.lastMove > 120 && document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect.getTiming().iterations === Infinity)),
 
     // What can be reached right now: layers that are covered or closed are left out
     texts: (selector) => page.run((wanted) => [...document.querySelectorAll(wanted)].filter((found) => !found.closest('[inert]')).map((found) => found.innerText.replace(/\s+/g, ' ').trim()), selector),

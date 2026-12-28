@@ -68,6 +68,7 @@ export default {
     await page.still();
     assert.equal(await page.count('.is-sheet'), 1, 'scrolling back up does not close it');
     await page.run(() => void (document.querySelector('.is-sheet .panel-body').scrollTop = 0));
+    await page.still();
     await page.swipe({ x: 200, y: 330 }, { x: 204, y: 600 });
     await page.gone('.is-sheet');
     await page.back();
