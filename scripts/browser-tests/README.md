@@ -1,128 +1,37 @@
 # Browser tests
 
-These scripts drive the real app in headless Google Chrome with real taps, real downloads and the real file picker. Each script prints `PASS` / `FAIL` lines. Unit tests live next to the code instead (`npm test`).
-
-## Run everything (one command)
+They use the built site the way a person does: headless Google Chrome in phone sizes, real touches, real downloads. Rules and calculations are checked next to the code instead (`npm test`).
 
 ```
-npm run test:browser
+npm run test:browser                  everything, 2 to 4 minutes
+npm run test:browser -- rest body     only tests with one of these words in their file or name
 ```
 
-This is the same as `node scripts/browser-tests/run-all.mjs`.
+It builds the site into the system's temp folder, serves it from there, and prints one line per test. The exit code is 1 if any test failed. An error or warning in the browser's console also fails a test.
 
-- **Dev server:** uses the one on port 3000, or starts one itself if nothing answers there and stops it afterwards.
-- **Output:** one line per script and a total. The exit code is 1 if any script failed.
-- **Time:** about 30 minutes.
-- **One script:** `node scripts/browser-tests/<name>.mjs`.
-- **Only some:** `node scripts/browser-tests/run-all.mjs --only 4-flows,compact-check`.
+**Needs:** Node 22 or newer and Google Chrome. No npm package: `chrome.mjs` talks to Chrome with what Node has built in.
 
-**Requirements:** Node 22 or newer, and Google Chrome installed. No npm package is needed: `cdp.mjs` talks to Chrome with Node's built-in `fetch` and `WebSocket`. The suite adds nothing to `dependencies` or `devDependencies`, so installs and Vercel builds are unaffected.
-
-**Settings** (environment variables, all optional):
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `BASE_URL` | `http://localhost:3000/` | The app under test, e.g. a production build served by `npx vite preview --port 3002` |
-| `CHROME_PATH` | the usual Chrome install location | The Chrome binary |
-| `V120_URL` | `http://localhost:3001/` | A served v1.2.0 build, for the rollback checks (below) |
-| `V130_URL` | `http://localhost:3003/` | A served v1.3.0 build, for the step 6 rollback checks (below) |
-
-## Where things go
-
-| What | Where | In git? |
-|---|---|---|
-| Screenshots, logs, downloaded report images | `review-shots/` | No (ignored) |
-| Throwaway Chrome profiles, downloads, generated backup files | the system temp folder, `marcus-browser-tests/` | No (outside the repo) |
-| Test data | `fixtures/` | Yes, made-up data only |
-
-**About the fixtures.** All test data is made up; none of it comes from anyone's real saved data or backups.
-- `fixtures/old-saved-text.json` and `fixtures/old-screen.json` were made on 2 Oct 2026 by a test script: it typed invented sets (60 kg × 8, 62.5 kg × 6, 135 lbs × 10, 100 kg × 5) into the old app in a fresh, throwaway browser profile, then recorded the saved text and the screen.
-- `fixtures/seed.mjs` builds invented past weeks.
-
-## The scripts
-
-| Script | What it checks |
+| Setting (environment variable) | Meaning |
 |---|---|
-| `tabs-behavior` | Day tab strip: edge fades, the active tab scrolls into view, done dot |
-| `verify-persist` | The app asks for persistent storage once and keeps working if the browser refuses |
-| `verify-units` | The single saved kg/lbs setting; conversions; stored weights never change |
-| `verify-best` | "Previous best" rules (only ticked sets, never lowered) and two tabs in sync; only the v3 key is written |
-| `verify-new` | Old v2 data loads with the same sets and bests, the old keys stay byte-for-byte; saving on tab close; two tabs; full storage |
-| `verify-report-units` | Weekly report totals with kg and lbs sets, in both units, plus the image export |
-| `keyboard-check` | Set-row keyboards: input types, tap selects the value, Enter goes weight → reps → closed, labels |
-| `modal-check` | Video window: loads one video only when opened, muted loop, scroll lock, closes |
-| `daycard-check` | Compact day card: height, title lines, progress bar values, description, text sizes |
-| `compact-check` | Compact exercise card: thumbnail, cue clamp, muscle map, the "no video yet" placeholder |
-| `check-fixes` | The day tabs stay right under the header; the weekly report opens by itself once when the week completes |
-| `check-reset` | Reset dialog: covers the screen, closes, resets the day; run at 360/320 in EN and 中文 |
-| `rest-timer-check` | Rest timer with a fake clock: start rule, +15s, Skip, end alert, auto-hide |
-| `rest-cover` | With the rest bar showing, the last set rows and the footer can still be scrolled into view |
-| `about-1d4` | About window at 320/360, EN and 中文: version, developer log, footer |
-| `report-export` | Weekly report fits the screen; the downloaded image's size; the off-screen copy is cleaned up |
-| `v3-scenarios` | The 8 data scenarios of the v3 store: migration, broken data, backups of unreadable data, error mode |
-| `weeks-flow` | Start new week → past weeks → old report → units and language → reload |
-| `weeks-break` | Weeks under stress: stale tabs, empty week, unreadable dates |
-| `backup-flow` | Back up → change → restore; cancel; broken files; safety copies; error mode |
-| `backup-shots-1d3` | Backup and restore screens at 360/320, EN and 中文 |
-| `v3-heavy-1d3` | Heavy use with backup and restore; the old v2 keys never change |
-| `3a-break` | Swap and note data rules under stress; with `V120_URL` up, also the rollback to v1.2.0 |
-| `3b-flows` | Swap chooser and note editor with real taps, stale tabs, back gesture |
-| `3b-shots` | Swap and note screens at 360/320, EN and 中文 |
-| `4-flows` | Set tags and "last time" with real taps (details below) |
-| `4-report` | "Max on set …" lines in the report; image size with and without tags; numbers unchanged |
-| `4-shots` | Tag and "last time" screens at 360/320, EN and 中文 |
-| `5a-polish` | Step 5A fixes (details below) |
-| `6-body` | Body measurements with real taps (details below) |
-| `6-shots` | Body screen, About and restore panel at 360/320, EN and 中文, with layout checks |
-| `4-rollback` | Data with tags opened in real v1.2.0 and back. Needs `V120_URL`, otherwise skipped |
-| `6-rollback` | Data with body measurements opened in real v1.3.0 and v1.2.0, used there, and back. Needs `V130_URL` and/or `V120_URL`, otherwise skipped |
+| `CHROME_PATH` | Chrome, when it is not in its usual place |
+| `BASE_URL` | Test a site that is already there, like `https://marcus-gym-training.vercel.app/`. Nothing is built, and `offline` is left out. Every test has a browser profile of its own, so it never sees anyone's real data. |
 
-What `4-flows` covers:
-- the tag prompt rules and the tag sheet
-- untick clears the tag; Reset day
-- new weeks, including a skipped week; swapped exercises
-- kg/lbs and 中文
-- a stale tab, a backup round trip, and tags left behind by older versions
+## What is checked
 
-What `5a-polish` checks:
-- the rest timer fits at 320px
-- the report footer has its gap
-- every dialog button is at least 44px
-- the day description closes when the day changes
-- muscle-map sizes and its touch-screen wording
-- the About text sizes
-- the old v2 keys are unchanged
+| File in `tests/` | What it covers |
+|---|---|
+| `days` | Swiping and the rack, day and week numbers, dark and light, language and unit |
+| `exercise` | Filling in from last time, when to add weight, bar, ruler, keypad, reps, logging, undo, correcting, the video |
+| `rest` | The timer with a clock of its own: start, +15 seconds, skip, put away, the alert at the end |
+| `weeks` | A finished day and week, the report, its image, a new week, past weeks, clearing sets |
+| `details` | Details with the strength chart, notes, swapping an exercise |
+| `body` | Body weight, waist, hips and height, the chart, editing and deleting |
+| `data` | Backup and restore, bad files, the old saved formats, two tabs, a full or blocked storage |
+| `layers` | The back button, Escape, keyboard focus, swiping a sheet away |
+| `taps` | Double taps and shaky fingers never clear, delete or log anything by accident |
+| `offline` | Opening without signal, and switching to a newer version |
+| `sizes` | Every screen at 10 sizes in English and 中文: nothing cut off, covered or under the camera, buttons at least 44 px, text at least 12 px, fields at least 16 px |
 
-What `6-body` covers:
-- add, edit, move to another day, delete; the same day asks before replacing
-- refused input: a future day, not a number, out of range; "." and "," decimals; height
-- kg/lbs: shown converted, stored as typed, no drift after 5 switches
-- the chart, its ranges and the summary, with 0, 1, 2 and many entries
-- reload, Reset day, Reset all and Start new week leave body data alone
-- backup and restore, including an old backup without body data
-- stale tabs (another tab saves the same day while the replace question is open)
-- broken body data, the 2,000-entry cap, 中文 at 320px
-- privacy: body values never appear outside the Body screen, About and the backup file (all days, the report, its image and file name, past weeks, console, network, storage)
+`sizes` also saves a picture of every screen in `review-shots/` (not in git). Look at them after a change to the design.
 
-`cdp.mjs` is the shared helper (start Chrome, open pages, tap, read storage). `run-all.mjs` is the runner.
-
-## Rollback checks (optional)
-
-`3a-break` (its last part), `4-rollback` and `6-rollback` open data in released code. They need v1.2.0 served on port 3001 (and, for `6-rollback`, v1.3.0 on port 3003); without it they print `SKIP`. To serve them:
-
-```
-mkdir ../v120 && git archive v1.2.0 | tar -x -C ../v120    # a copy of the v1.2.0 code
-cd ../v120 && npm ci && npx vite --port 3001
-mkdir ../v130 && git archive v1.3.0 | tar -x -C ../v130    # a copy of the v1.3.0 code
-cd ../v130 && npm ci && npx vite --port 3003
-```
-
-## Testing a production build
-
-```
-npm run build
-npx vite preview --port 3002
-BASE_URL=http://localhost:3002/ npm run test:browser
-```
-
-In PowerShell, set the variable first with `$env:BASE_URL = 'http://localhost:3002/'`.
+All test data is made up, see `fixtures/`. `old-saved-text.json` was saved by the app of October 2, 2026 with invented sets. `clip.webm` is a test picture that stands in for the exercise videos, which are never fetched.

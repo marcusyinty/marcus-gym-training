@@ -1,0 +1,228 @@
+/* Sheets and whole screens. panelStage.ts moves them. */
+.panel {
+  position: absolute;
+  inset: 0 0 var(--keyboard, 0px);
+  transition: bottom 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.panel.is-screen {
+  z-index: 10;
+}
+.panel.is-sheet {
+  z-index: 20;
+}
+.panel-scrim {
+  position: absolute;
+  inset: 0;
+  background: #000000a8;
+  opacity: 0;
+}
+.panel-card {
+  position: absolute;
+  bottom: 0;
+  left: var(--side);
+  width: var(--col);
+  display: flex;
+  flex-direction: column;
+  background: var(--up);
+  outline: none;
+  transform: translateY(100%);
+  will-change: transform;
+}
+.is-sheet .panel-card {
+  max-height: calc(100% - 66px - var(--top));
+  border-radius: 30px 30px 0 0;
+}
+/* The spring lifts the sheet a little too far: no gap may open under it */
+.is-sheet .panel-card::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  right: 0;
+  height: 160px;
+  background: inherit;
+  pointer-events: none;
+}
+.is-sheet .panel-card::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: calc(50% - 22px);
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--up2);
+}
+.is-screen .panel-card {
+  top: 0;
+  overflow: hidden;
+  background: var(--floor) 0 0 / 260px var(--bg);
+}
+.panel-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 24px 16px 12px 22px;
+  touch-action: none;
+}
+.is-screen .panel-head {
+  padding: calc(16px + var(--top)) 48px 12px 0;
+  touch-action: pan-y;
+}
+/* The rest timer's pill sits there */
+:root[data-resting] .is-screen .panel-head {
+  padding-top: calc(70px + var(--top));
+}
+.is-screen .panel-card > .round {
+  position: absolute;
+  z-index: 1;
+  top: calc(16px + var(--top));
+  right: 16px;
+  box-shadow: 0 0 9px 7px var(--bg); /* what scrolls under it fades out around it */
+}
+.panel-head h2 {
+  padding-top: 6px;
+  font: 850 29px/1 var(--heading);
+  font-stretch: 82%;
+  text-wrap: balance;
+}
+.is-screen .panel-head h2 {
+  padding-top: 0;
+  font-size: 46px;
+  line-height: 0.94;
+  font-weight: 880;
+  font-stretch: 80%;
+  letter-spacing: -0.015em;
+}
+:lang(zh) .is-screen .panel-head h2 {
+  font-size: 38px;
+  line-height: 1.12;
+  letter-spacing: 0;
+}
+.panel-head p {
+  margin-top: 7px;
+  font-weight: 600;
+}
+.panel-body {
+  flex: 1 1 auto;
+  padding: 4px 22px calc(24px + var(--bottom));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+.panel-body::-webkit-scrollbar {
+  display: none;
+}
+.panel-foot {
+  flex: none;
+  padding: 12px 22px calc(18px + var(--bottom));
+}
+.panel-foot:not(:empty) {
+  margin-top: 0;
+}
+
+/* Parts used on several of them */
+.side-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 20px;
+  border-radius: 28px;
+  background: var(--up2);
+  font: 720 17px/1.2 var(--heading);
+}
+.side-button svg {
+  flex: none;
+  width: 21px;
+  stroke-width: 2.5;
+}
+.side-button.is-danger {
+  color: var(--danger);
+}
+.side-button:disabled {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--line);
+  color: var(--mute);
+  cursor: default;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.main-button.is-small {
+  min-height: 54px;
+  padding: 8px 14px;
+  border-radius: 28px;
+  font-size: 17px;
+}
+.segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  padding: 3px;
+  border-radius: 25px;
+  background: var(--up2);
+}
+.segmented::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--count));
+  border-radius: 22px;
+  background: var(--acc);
+  transform: translateX(calc(var(--at) * 100%));
+  transition: transform 0.42s cubic-bezier(0.2, 1.35, 0.4, 1);
+}
+.segmented button {
+  position: relative;
+  min-height: 44px;
+  padding: 0 8px;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.1;
+  transition: color 0.2s;
+}
+.segmented button[aria-pressed='true'] {
+  color: var(--acci);
+}
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--up2);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.notice svg {
+  flex: none;
+  width: 20px;
+  margin-top: -1px;
+}
+.notice.is-problem svg {
+  color: var(--danger);
+}
+.is-screen .side-button,
+.is-screen .segmented {
+  background: var(--up2);
+}
+.is-screen .side-button:disabled {
+  background: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .segmented::before {
+    transition: none;
+  }
+}

@@ -13,6 +13,29 @@ export interface LogEntry {
 // Newest first
 export const updateLogs: LogEntry[] = [
   {
+    id: "v2.0.0",
+    date: "December 29, 2026",
+    isoDate: "2026-12-29",
+    timestamp: "06:30",
+    version: "v2.0.0",
+    bullets: {
+      en: [
+        "A whole new look: rolling plates, springy motion everywhere, a dark and a light mode",
+        "Sets fill in from last time, and the app says when to add weight",
+        "Full-screen rest timer, three white lights when a day is done, and a strength chart for every exercise",
+        "Opens without signal and keeps the screen on while you train",
+        "The weekly report saves as a poster"
+      ],
+      zh: [
+        "全新外观：滚动的杠铃片、处处顺滑的动画，还有深色和浅色模式",
+        "自动填入上次的重量和次数，并提示何时该加重",
+        "全屏休息计时，练完一天亮起三盏白灯，每个动作都有力量曲线",
+        "没有信号也能打开，训练时屏幕保持常亮",
+        "周报可保存为海报"
+      ]
+    }
+  },
+  {
     id: "v1.4.0",
     date: "October 6, 2026",
     isoDate: "2026-10-06",

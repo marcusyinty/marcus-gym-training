@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { uiTranslations } from '../data/translations';
-import { reportDayHeading, setResultText, topSetText, weekCaption } from './reportText';
+import { setResultText, topSetText, weekDates } from './reportText';
 
 const en = uiTranslations.en;
 const zh = uiTranslations.zh;
@@ -14,20 +14,9 @@ describe('weekly report words, EN and 中文', () => {
     expect([topSetText({ kind: 'ticked', sets: 1 }, 'kg', en), topSetText({ kind: 'ticked', sets: 3 }, 'kg', zh)]).toEqual(['1 set ✓', '3 组 ✓']);
   });
 
-  it('day headings: the day number is not repeated in 中文 (its title already names the day)', () => {
-    expect(reportDayHeading(1, 'Upper A', 'en', en)).toBe('Day 1: Upper A');
-    expect(reportDayHeading(1, '第一天：上肢 A', 'zh', zh)).toBe('第一天：上肢 A');
-  });
-
-  it('labels that used to be English only', () => {
+  it('names that used to be English only', () => {
     expect([en.reportBrand, zh.reportBrand]).toEqual(['MARCUS HYPERTROPHY', 'MARCUS 增肌站']);
-    expect([en.reportCleared(4), zh.reportCleared(4)]).toEqual(['4% Cleared', '完成 4%']);
-    expect([en.exerciseCount(6), zh.exerciseCount(6)]).toEqual(['6 Exercises', '6 项动作']);
-  });
-
-  it('day tabs: "Day 1" / "6 Ex" in English (unchanged), "第 1 天" / "6 项" in 中文', () => {
-    expect([en.dayPill(1), en.exerciseCountShort(6)]).toEqual(['Day 1', '6 Ex']);
-    expect([zh.dayPill(1), zh.exerciseCountShort(6)]).toEqual(['第 1 天', '6 项']);
+    expect([en.dayPill(1), zh.dayPill(1)]).toEqual(['Day 1', '第 1 天']);
   });
 
   it('step 4 words: one set, last time, Max in the report, tag names and meanings', () => {
@@ -44,14 +33,12 @@ describe('weekly report words, EN and 中文', () => {
       good: 'I had 1 to 2 reps left',
       max: 'I was at my limit, I could not do another rep / had to stop',
     });
-    // the 中文 best-set badge no longer uses 上次 ("last time"), which the last-time lines use
-    expect([en.prevBest('60', 'kg', '8'), zh.prevBest('60', 'kg', '8')]).toEqual(['Prev: 60 kg × 8', '最佳: 60 kg × 8次']);
   });
 
-  it('week captions', () => {
+  it('week dates', () => {
     const local = (d: number) => new Date(2026, 9, d, 12).toISOString();
-    expect(weekCaption({ id: 'w', startedAt: local(2), slots: {} }, 1, 'zh', zh)).toBe('第 1 周 · 2026年10月2日 起');
-    expect(weekCaption({ id: 'w', startedAt: local(2), endedAt: local(4), slots: {} }, 1, 'en', en)).toBe('Week 1 · 2 Oct – 4 Oct 2026');
-    expect(weekCaption({ id: 'w', startedAt: 'bad', slots: {} }, 2, 'en', en)).toBe('Week 2 · dates unknown');
+    expect(weekDates({ id: 'w', startedAt: local(2), slots: {} }, 'zh', zh)).toBe('2026年10月2日 起');
+    expect(weekDates({ id: 'w', startedAt: local(2), endedAt: local(4), slots: {} }, 'en', en)).toBe('2 Oct – 4 Oct 2026');
+    expect(weekDates({ id: 'w', startedAt: 'bad', slots: {} }, 'en', en)).toBe('dates unknown');
   });
 });

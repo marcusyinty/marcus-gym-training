@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { workoutProgram } from '../data/workoutProgram';
 import {
   addRestTime,
+  formatCountdown,
   formatMmSs,
   isRestOver,
-  restProgress,
+  RestCountdown,
   restRemainingMs,
   restSecondsForReps,
-  restSecondsLeft,
   startRestCountdown,
 } from './restTime';
 
@@ -75,6 +75,8 @@ describe('restSecondsForReps', () => {
 
 describe('countdown maths', () => {
   const START = 1_700_000_000_000;
+  // As the timer shows it: rounded up, so 0 only appears when the rest is really over
+  const restSecondsLeft = (countdown: RestCountdown, now: number) => Math.ceil(restRemainingMs(countdown, now) / 1000);
 
   it('starts with the full time and counts down from the end time', () => {
     const c = startRestCountdown(120, START);
@@ -91,12 +93,10 @@ describe('countdown maths', () => {
     const c = startRestCountdown(90, START);
     // screen off for 40s, then back
     expect(restSecondsLeft(c, START + 40_000)).toBe(50);
-    expect(restProgress(c, START + 40_000)).toBeCloseTo(40 / 90, 10);
     // screen off for 5 minutes: over, nothing negative
     expect(isRestOver(c, START + 300_000)).toBe(true);
     expect(restRemainingMs(c, START + 300_000)).toBe(0);
     expect(restSecondsLeft(c, START + 300_000)).toBe(0);
-    expect(restProgress(c, START + 300_000)).toBe(1);
   });
 
   it('+15s adds 15 seconds to what is left', () => {
@@ -109,17 +109,16 @@ describe('countdown maths', () => {
     expect(restSecondsLeft(afterEnd, START + 70_000)).toBe(15);
   });
 
-  it('progress goes from 0 to 1', () => {
-    const c = startRestCountdown(60, START);
-    expect(restProgress(c, START)).toBe(0);
-    expect(restProgress(c, START + 30_000)).toBeCloseTo(0.5, 10);
-    expect(restProgress(c, START + 60_000)).toBe(1);
-  });
-
   it('formats mm:ss', () => {
     expect(formatMmSs(0)).toBe('00:00');
     expect(formatMmSs(59)).toBe('00:59');
     expect(formatMmSs(125)).toBe('02:05');
     expect(formatMmSs(-3)).toBe('00:00');
+  });
+});
+
+describe('formatCountdown', () => {
+  it('writes minutes without a leading zero', () => {
+    expect([125, 90, 60, 9, 0, -3].map(formatCountdown)).toEqual(['2:05', '1:30', '1:00', '0:09', '0:00', '0:00']);
   });
 });

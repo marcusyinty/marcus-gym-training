@@ -1,4 +1,4 @@
-// About-modal facts: the app's version and the developer-log dates.
+// Facts for the About screen: the app's version and the developer-log dates.
 import type { Language } from '../data/translations';
 // Only this one field of package.json ends up in the app
 import { version } from '../../package.json';

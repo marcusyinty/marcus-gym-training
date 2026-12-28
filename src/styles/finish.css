@@ -1,0 +1,135 @@
+/* A finished day. Dark in both modes: the three white lights need a dark room. */
+.finish {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 calc(var(--side) + 24px) calc(24px + var(--bottom));
+  background: #0b0b0c;
+  color: #fff;
+  visibility: hidden;
+  overflow: hidden;
+  overflow: clip;
+  outline: none;
+  will-change: clip-path;
+}
+.finish canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.finish-lights {
+  position: absolute;
+  top: 15%;
+  left: var(--side);
+  right: var(--side);
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+.finish-lights i {
+  position: relative;
+  width: min(27%, 15vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #1d1c1f;
+}
+.finish-lights i::before,
+.finish-lights i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: var(--lit, 0);
+}
+.finish-lights i::before {
+  inset: -45%;
+  background: radial-gradient(#fff9, #fff0 68%);
+}
+.finish-lights i::after {
+  background: radial-gradient(circle at 50% 45%, #fff 55%, #e9e6e0);
+}
+.finish-words {
+  position: relative;
+}
+.finish h2 {
+  font: 900 min(76px, 11.4vh) / 0.86 var(--heading);
+  font-stretch: 78%;
+  letter-spacing: -0.02em;
+  word-spacing: 0.05em;
+}
+:lang(zh) .finish h2 {
+  font-size: min(54px, 9vh);
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+.finish-best {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 6px 17px 7px;
+  border-radius: 22px;
+  background: #f3f0ea;
+  color: #1c1b1d;
+  font: 850 20px/1.2 var(--heading);
+}
+.finish dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin: 24px 0 8px;
+}
+.finish dt {
+  white-space: nowrap;
+  font-size: 15px;
+  color: #c9c5c0;
+}
+.finish dd {
+  min-height: 38px;
+  font: 820 34px/1.1 var(--heading);
+  font-stretch: 80%;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.finish-words > p:not(.finish-best) {
+  margin: 10px 0 24px;
+  font-weight: 550;
+  color: #e6e3dd;
+}
+.finish .main-button {
+  background: #f3f0ea;
+  color: #1c1b1d;
+}
+@media (max-width: 350px) {
+  .finish dl {
+    gap: 10px 18px;
+  }
+  .finish dd {
+    font-size: 28px;
+  }
+}
+/* A phone on its side: the lights beside the words */
+@media (max-height: 460px) {
+  .finish {
+    padding-left: 52%;
+    padding-right: calc(var(--side) + 20px);
+  }
+  .finish-lights {
+    top: 34%;
+    right: 50%;
+  }
+  .finish-lights i {
+    width: 24%;
+  }
+  .finish dl {
+    gap: 6px 18px;
+    margin-top: 16px;
+  }
+  .finish dd {
+    min-height: 30px;
+    font-size: 27px;
+  }
+}

@@ -1,0 +1,413 @@
+/* The five days: one sideways pager. homeStage.ts moves everything here; React never sets a style on it. */
+.home {
+  --hero: min(41%, 340px);
+  background: var(--bg);
+  overflow: hidden;
+  overflow: clip; /* hidden can still be scrolled by moving the focus */
+  touch-action: pan-y;
+  transform-origin: 50% 40%;
+  will-change: transform;
+}
+.home-floor {
+  position: absolute;
+  inset: 0 -260px 0 0;
+  background: var(--floor) 0 0 / 260px;
+  will-change: transform;
+  pointer-events: none;
+}
+.home-lamp {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 52% at 78% 4%, var(--lamp), #fff0 70%);
+  pointer-events: none;
+}
+/* A strip of light that sweeps over the floor between two days */
+.home-beam {
+  position: absolute;
+  z-index: 2;
+  top: -20%;
+  left: 0;
+  width: 62%;
+  height: 140%;
+  background: linear-gradient(90deg, #fff0, #ffffff2e 48%, #ffffff2e 52%, #fff0);
+  will-change: transform;
+  pointer-events: none;
+}
+/* The gym lights flicker on when the app opens */
+.home-blackout {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  animation: lights-on 1s linear;
+}
+@keyframes lights-on {
+  0%,
+  22% {
+    opacity: 1;
+  }
+  25% {
+    opacity: 0.3;
+  }
+  33%,
+  46% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* The list fades out under the rack */
+.home::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(150px + var(--bottom));
+  background: linear-gradient(#0000, var(--bg) 58%);
+  pointer-events: none;
+}
+
+.home-top {
+  position: absolute;
+  z-index: 3;
+  top: calc(14px + var(--top));
+  left: calc(var(--side) + 14px);
+  right: calc(var(--side) + 14px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.week-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  margin-right: auto;
+  padding: 0 16px 0 9px;
+  border-radius: 22px;
+  background: var(--up2);
+  text-align: left;
+  white-space: nowrap;
+}
+.week-chip svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.week-chip b {
+  display: block;
+  font: 760 15px/1.1 var(--heading);
+}
+.week-chip small {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.15;
+  font-weight: 550;
+}
+
+.day {
+  position: absolute;
+  inset: 0;
+}
+.day-hero {
+  position: absolute;
+  top: 0;
+  left: var(--side);
+  width: var(--col);
+  height: var(--hero);
+  pointer-events: none;
+}
+.plate {
+  position: absolute;
+  top: calc(100% - 346px);
+  right: -92px;
+  width: 330px;
+  height: 330px;
+  border-radius: 50%;
+  will-change: transform;
+}
+.plate::before {
+  content: '';
+  position: absolute;
+  inset: -2px -26px -46px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--shadow) 78%, #0000);
+}
+.plate > * {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.plate svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+.plate text {
+  font-family: var(--heading);
+  font-weight: 850;
+  font-stretch: 110%;
+  fill: #f3f0ea;
+}
+.plate .plate-hub {
+  inset: 84px;
+  background: conic-gradient(
+    from 25deg,
+    #f6f5f3,
+    #8d8b8f 9%,
+    #d9d7d6 17%,
+    #77757a 27%,
+    #c9c7c7 37%,
+    #fbfaf8 46%,
+    #918f93 57%,
+    #dcdad9 67%,
+    #6f6d72 79%,
+    #bdbbbc 90%,
+    #f6f5f3
+  );
+}
+/* The light on the rubber stays (almost) where it is while the plate rolls */
+.plate-shine {
+  will-change: transform;
+}
+.plate-shine::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 285deg, #ffffff38, #fff0 11%, #fff0 40%, #ffffff1f 50%, #fff0 60%, #fff0 89%, #ffffff38);
+  -webkit-mask: radial-gradient(circle, #0000 80px, #000 81px);
+  mask: radial-gradient(circle, #0000 80px, #000 81px);
+}
+.day-title {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 16px;
+  will-change: transform;
+}
+.day-title h2,
+.day-title .h2 {
+  max-width: 6.2em;
+  font: 880 min(64px, 15.8vw, 10.4vh) / 0.88 var(--heading);
+  font-stretch: 80%;
+  letter-spacing: -0.02em;
+  word-spacing: 0.07em;
+}
+.day-title p {
+  max-width: 17em;
+  margin-top: 10px;
+  font-weight: 600;
+}
+/* In light mode the title is dark, except where it lies on the black plate: a second copy, cut out by the plate */
+.plate-title {
+  display: none;
+  overflow: hidden;
+  color: #f3f0ea;
+}
+.plate-title::before {
+  display: none;
+}
+:root[data-mode='light'] .plate-title {
+  display: block;
+}
+.plate-title .day-title {
+  inset: auto auto 0 calc(258px - var(--col));
+  width: calc(var(--col) - 40px);
+  border-radius: 0;
+}
+:lang(zh) .day-title h2,
+:lang(zh) .day-title .h2 {
+  font-size: min(58px, 14.6vw, 9.6vh);
+  line-height: 1.05;
+  letter-spacing: 0;
+}
+
+.day-list {
+  position: absolute;
+  top: var(--hero);
+  bottom: 0;
+  left: var(--side);
+  width: var(--col);
+  padding: 6px 20px calc(128px + var(--bottom));
+  overflow: hidden auto;
+  scroll-padding: 12px 0 calc(120px + var(--bottom));
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  will-change: transform;
+}
+.day-list::-webkit-scrollbar {
+  display: none;
+}
+.day-list > .notice {
+  margin-bottom: 10px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 7px 0;
+  text-align: left;
+  will-change: transform;
+}
+.row-picture {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 80px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--up);
+}
+.row-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.12);
+}
+.row-picture > svg {
+  width: 28px;
+  color: var(--mute);
+}
+.row-tick {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: var(--acc);
+  color: var(--acci);
+  transform: scale(0);
+}
+.row-tick svg {
+  width: 34px;
+}
+.row b {
+  display: block;
+  font: 760 20px/1.1 var(--heading);
+  font-stretch: 88%;
+  text-wrap: balance;
+}
+.row small {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 550;
+  color: var(--mute);
+}
+.row small svg {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 5px;
+  vertical-align: -2px;
+  stroke-width: 2.6;
+}
+.day-about {
+  margin-top: 18px;
+  max-width: 34em;
+  font-size: 15px;
+  color: var(--mute);
+}
+.day-about p + p {
+  margin-top: 8px;
+}
+
+/* Five plates on a bar: the day shown is lifted and chalk white, finished days are bright steel */
+.rack {
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--side) + 12px);
+  right: calc(var(--side) + 12px);
+  bottom: calc(12px + var(--bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 92px;
+  padding: 0 10px;
+  border-radius: 30px;
+  background: #0b0b0c;
+  touch-action: none;
+}
+.rack::before {
+  content: '';
+  position: absolute;
+  top: 42px;
+  left: 18px;
+  right: 18px;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(#efeeec, #85838a);
+}
+.rack button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 80px;
+  color: #f3f0ea;
+}
+.rack-plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 62px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: linear-gradient(90deg, #6b696e, #47454a 22%, #3b393e 70%, #232225);
+  will-change: transform;
+}
+.rack-fill,
+.rack-lit {
+  position: absolute;
+  inset: 0;
+}
+.rack-fill {
+  background: linear-gradient(90deg, #f4f3f1, #aeacb0 22%, #97959a 70%, #6f6d72);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+}
+.rack-lit {
+  background: linear-gradient(90deg, #fff6, #fff0 22%, #0000 70%, #0003), #f3f0ea;
+  opacity: 0;
+}
+.rack-plate b {
+  position: relative;
+  font: 800 17px/1 var(--heading);
+}
+.rack-plate.is-pale b {
+  color: #1c1b1d;
+}
+
+/* The rest timer's pill needs the room */
+@media (max-width: 411px) {
+  :root[data-resting] .week-chip small {
+    display: none;
+  }
+}
+@media (max-width: 374px) {
+  .week-chip {
+    padding-right: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-blackout {
+    animation: none;
+  }
+}
